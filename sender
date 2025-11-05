@@ -1,0 +1,61 @@
+// sender
+
+#include <SoftwareSerial.h>
+SoftwareSerial HC05(10, 11);  // Tx=10 || RX = 11
+
+int Abut = 2;
+int Bbut = 3;
+int Cbut = 4;
+int Dbut = 5;
+String str = "";
+int y = 0;
+int x = 0;
+
+void setup() {
+  Serial.begin(38400);
+  HC05.begin(38400);
+  pinMode(Cbut, INPUT);
+  digitalWrite(Cbut, HIGH);
+  pinMode(Dbut, INPUT);
+  digitalWrite(Dbut, HIGH);
+  pinMode(Abut, INPUT);
+  digitalWrite(Abut, HIGH);
+  pinMode(Bbut, INPUT);
+  digitalWrite(Bbut, HIGH);
+}
+
+void loop() {
+
+  while (Serial.available()) {
+    HC05.write(Serial.read());
+  }
+
+  while (HC05.available()) {
+    Serial.write(HC05.read());
+  }
+  if (digitalRead(Abut == LOW)) {
+    if (y < 64) {
+      y++;
+    }
+    Serial.println(y);
+  } else if (digitalRead(Cbut == LOW)) {
+    if (y > 0) {
+      y--;
+    }
+  }
+
+  if (digitalRead(Dbut == LOW)) {
+    if (x > 0) {
+      x--;
+    }
+  } else if (digitalRead(Bbut == LOW)) {
+    if (x < 128) {
+      x++;
+    }
+  }
+
+  str = x + "," + y;
+  HC05.write(x);
+  Serial.println(x);
+  delay(50);
+}
