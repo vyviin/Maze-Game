@@ -1,0 +1,84 @@
+// https://javl.github.io/image2cpp/
+
+// receiver
+#include <SoftwareSerial.h>
+SoftwareSerial HC05(10, 11);  // Tx=10 || RX = 11
+
+#include <SPI.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128  // OLED display width, in pixels
+#define SCREEN_HEIGHT 64  // OLED display height, in pixels
+
+#define OLED_RESET -1        // Reset pin # (or -1 if sharing Arduino reset pin)
+#define SCREEN_ADDRESS 0x3C  ///< See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+int x = 0;
+int y = 0;
+String xvalString = "0";
+String yvalString = "0";
+String buttonString = "0";
+String strArr[2];
+
+
+void setup() {
+  Serial.begin(38400);
+  HC05.begin(38400);  //Baud Rate for AT-command mode
+  Serial.println("***AT commands mode***");
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println(F("SSD1306 allocation failed"));
+    for (;;)
+      ;  // Don't proceed, loop forever
+  }
+  display.display();
+  delay(2000);  // Pause for 2 seconds
+
+
+  // Clear the buffer
+  display.clearDisplay();
+  bufferdisplay();
+}
+
+void loop() {
+
+  String rxString = "";
+  if (HC05.available()) {
+    xvalString = "";
+    while (HC05.available()) {
+      delay(2);
+      char ch = HC05.read();
+      rxString += ch;
+    }
+  }
+
+  int stringStart = 0;
+  int arrayIndex = 0;
+  for (int i = 0; i < rxString.length(); i++) {
+    if (rxString.charAt(i) == ",") {
+      strArr[arrayIndex] = "";
+      strArr[arrayIndex] = rxString.substring(stringStart, i);
+      stringStart = i + 1;
+      arrayIndex++;
+    }
+  }
+
+  xvalString = strArr[0];
+  yvalString = strArr[1];
+
+  x = xvalString.toInt();
+  y = yvalString.toInt();
+
+  delay(100);
+  display.drawPixel(x, y, WHITE);
+  bufferdisplay();
+}
+
+void bufferdisplay() {
+  display.display();
+  // delay(500);
+  display.clearDisplay();
+}
